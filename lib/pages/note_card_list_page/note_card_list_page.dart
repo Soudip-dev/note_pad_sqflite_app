@@ -66,7 +66,13 @@ List <Map<String, dynamic>> allNotes = [
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: FloatingActionButton(onPressed: () {
-        Navigator.pushNamed(context, AllPageRoute.addNotePage);
+        Navigator.pushNamed(context, AllPageRoute.addNotePage,arguments: {
+          "id": null,
+          "title": "",
+          "discription": "",
+          "isSelect": 0,
+          
+        });
       },
       backgroundColor: AppColors.blackColor,shape: CircleBorder(),
       child: Icon(Icons.add,color: AppColors.whiteColor,size: 35,),

@@ -16,21 +16,24 @@ class _AddNotePageState extends State<AddNotePage> {
   TextEditingController titleController = TextEditingController();
   TextEditingController detailsController = TextEditingController();
   int isSelect = 0;
- int isToggle(){
-    setState(() {
-      if(isSelect == 0){
-        isSelect = 1;
-      }else if(isSelect == 1){
-        isSelect = 0;
-      }
-      
-    });
-      return isSelect;
-  }
+ 
  
 
   @override
   Widget build(BuildContext context) {
+
+    var args =ModalRoute.of(context)!.settings.arguments as Map;
+titleController.text = args['title'] ;
+         detailsController.text = args['discription'] ;
+         isSelect = args['isSelect'] ;
+    
+  
+
+
+
+
+
+       
     return Scaffold(
       body: SafeArea(child: Container(
         padding: EdgeInsets.symmetric(horizontal: 15),
@@ -54,41 +57,47 @@ Row(
       dbHelpe = DBHelper.instance;
       dbHelpe!.initDB();
          
-print("From insert");
-        await dbHelpe!.insertNote(title: titleController.text, desc: detailsController.text);
+// print("From insert");
+
+      // 
+      if( args['id'] != null
+       
+       ){
+
+        print("From update");
+        await dbHelpe!.updateNote(
+          id: args['id'],
+          title: titleController.text,
+          desc: detailsController.text,
+          isSelected: isSelect
+          // isSelected: isToggle(),
+          );
+        
+        titleController.clear();
+        detailsController.clear();
+        Navigator.pushNamed(context, AllPageRoute.noteCardListPage);
+         
+      
+      }else{
+        print("from insert");
+        await dbHelpe!.insertNote(
+          title: titleController.text ,
+           desc: detailsController.text,
+           isSelect: isSelect == 1 ? true : false,
+           );
       titleController.clear();
       detailsController.clear();
      
       Navigator.pushNamed(context, AllPageRoute.noteCardListPage);
 
-      // 
-      // if( (ModalRoute.of(context)!.settings.arguments as Map)['id'] != null
-       
-      //  ){
          
-      
-      // }else{
-
-      //     titleController.text = (ModalRoute.of(context)!.settings.arguments as Map)['title'];
-      //    detailsController.text = (ModalRoute.of(context)!.settings.arguments as Map)['discription'];
-       
-      //   print("From update");
-      //   await dbHelpe!.updateNote(
-      //     id: ModalRoute.of(context)!.settings.arguments as int,
-      //     title: titleController.text,
-      //     desc: detailsController.text,
-      //     // isSelected: isToggle(),
-      //     );
         
-      //   titleController.clear();
-      //   detailsController.clear();
-      //   Navigator.pushNamed(context, AllPageRoute.noteCardListPage);
          
         
 
         
 
-      // }
+      }
       
     },
     child: Container(
@@ -107,7 +116,7 @@ print("From insert");
          
 
 TextField(
-  controller: titleController,
+  controller: titleController ,
   onChanged: (value) {
     
   },
@@ -133,7 +142,7 @@ TextField(
     },
     
     keyboardType: TextInputType.multiline,
-    maxLines: 10,
+    maxLines: 4,
   cursorColor: AppColors.whiteColor,
   cursorHeight: 25,
   style: TextStyle(color: AppColors.whiteColor,fontSize: 20,fontWeight: FontWeight.w400),
@@ -145,6 +154,26 @@ TextField(
     border: InputBorder.none,)
   ),
 
+SizedBox(height: 20,),
+Row(children: [
+  StatefulBuilder(
+  builder: (context, ss) {
+    return Checkbox(value: isSelect == 1 ? true : false, onChanged: (value){
+      
+     if(isSelect == 0){
+        isSelect = 1;
+      }else if(isSelect == 1){
+        isSelect = 0;
+      }
+     ss(() {
+       
+     });
+    
+    });
+  }
+),
+Text("Favarite",style: TextStyle(color: AppColors.whiteColor,fontSize: 15,fontWeight: FontWeight.bold), )
+],)
 
 
 // Container(
@@ -157,7 +186,7 @@ TextField(
 //     print("title2: ${(ModalRoute.of(context)!.settings.arguments as Map)["discription"]}");
 //   }, child: Text("Check")),
 // )
-// Text("Title: ${(ModalRoute.of(context)!.settings.arguments as Map)['title']}",style: TextStyle(color: Colors.white,fontSize: 18,fontWeight: FontWeight.bold),),
+// Text("Title: ${(ModalRoute.of(context)!.settings.arguments as Map)['title']}" ,style: TextStyle(color: Colors.white,fontSize: 18,fontWeight: FontWeight.bold),) ,
 // Text("Discription: ${(ModalRoute.of(context)!.settings.arguments as Map)['discription']}",style: TextStyle(color: Colors.white,fontSize: 18,fontWeight: FontWeight.bold),),
 // Text("Id: ${(ModalRoute.of(context)!.settings.arguments as Map)['id']}",style: TextStyle(color: Colors.white,fontSize: 18,fontWeight: FontWeight.bold),),
 
