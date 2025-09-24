@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:notepad_app/page_route/page_route.dart';
+import 'package:notepad_app/pages/home_page/home_page.dart';
 
 
 void main() {
@@ -18,6 +19,7 @@ class MyApp extends StatelessWidget {
       ),
       debugShowCheckedModeBanner: false,
       routes: AllPageRoute.mRoutes,
+      // home: HomePage(),
       
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:notepad_app/global_widgets/top_botton.dart';
+import 'package:notepad_app/page_route/page_route.dart';
+import 'package:notepad_app/sqlflite_database/db_handler.dart';
 import 'package:notepad_app/utils/app_colors.dart';
 
 class AddNotePage extends StatefulWidget {
@@ -10,10 +12,23 @@ class AddNotePage extends StatefulWidget {
 }
 
 class _AddNotePageState extends State<AddNotePage> {
+  DBHelper ? dbHelpe;
   TextEditingController titleController = TextEditingController();
   TextEditingController detailsController = TextEditingController();
-  FocusNode titleFocus = FocusNode();
-  FocusNode detailsFocus = FocusNode();
+  int isSelect = 0;
+ int isToggle(){
+    setState(() {
+      if(isSelect == 0){
+        isSelect = 1;
+      }else if(isSelect == 1){
+        isSelect = 0;
+      }
+      
+    });
+      return isSelect;
+  }
+ 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,7 +48,47 @@ Row(
               },
               child: TopBotton(icon: Icons.arrow_back_ios_new,)),
   InkWell(
-    onTap: (){
+    onTap: ()async{
+      
+      // print("id from Save btn: ${(ModalRoute.of(context)!.settings.arguments as Map)['id']}");
+      dbHelpe = DBHelper.instance;
+      dbHelpe!.initDB();
+         
+print("From insert");
+        await dbHelpe!.insertNote(title: titleController.text, desc: detailsController.text);
+      titleController.clear();
+      detailsController.clear();
+     
+      Navigator.pushNamed(context, AllPageRoute.noteCardListPage);
+
+      // 
+      // if( (ModalRoute.of(context)!.settings.arguments as Map)['id'] != null
+       
+      //  ){
+         
+      
+      // }else{
+
+      //     titleController.text = (ModalRoute.of(context)!.settings.arguments as Map)['title'];
+      //    detailsController.text = (ModalRoute.of(context)!.settings.arguments as Map)['discription'];
+       
+      //   print("From update");
+      //   await dbHelpe!.updateNote(
+      //     id: ModalRoute.of(context)!.settings.arguments as int,
+      //     title: titleController.text,
+      //     desc: detailsController.text,
+      //     // isSelected: isToggle(),
+      //     );
+        
+      //   titleController.clear();
+      //   detailsController.clear();
+      //   Navigator.pushNamed(context, AllPageRoute.noteCardListPage);
+         
+        
+
+        
+
+      // }
       
     },
     child: Container(
@@ -53,14 +108,10 @@ Row(
 
 TextField(
   controller: titleController,
-  focusNode: titleFocus,
-  onSubmitted: (value){
-    titleFocus.unfocus();
-    detailsFocus.requestFocus();
-  },
   onChanged: (value) {
     
   },
+  
 
   
   
@@ -77,6 +128,9 @@ TextField(
 
   TextField(
     controller: detailsController,
+    onChanged: (value) {
+     
+    },
     
     keyboardType: TextInputType.multiline,
     maxLines: 10,
@@ -86,12 +140,26 @@ TextField(
   decoration: InputDecoration(
     
     hintText: "Type Something...",
+    
     hintStyle: TextStyle(color: AppColors.whiteColor,fontSize: 20,fontWeight: FontWeight.w400),
     border: InputBorder.none,)
   ),
 
 
 
+// Container(
+//   height: 50,
+//   width: double.infinity,
+//   color: Colors.red,
+//   child: ElevatedButton(onPressed: (){
+//     // print("Ami>>>>>>>");
+//     // print("title: ${titleController.text}");
+//     print("title2: ${(ModalRoute.of(context)!.settings.arguments as Map)["discription"]}");
+//   }, child: Text("Check")),
+// )
+// Text("Title: ${(ModalRoute.of(context)!.settings.arguments as Map)['title']}",style: TextStyle(color: Colors.white,fontSize: 18,fontWeight: FontWeight.bold),),
+// Text("Discription: ${(ModalRoute.of(context)!.settings.arguments as Map)['discription']}",style: TextStyle(color: Colors.white,fontSize: 18,fontWeight: FontWeight.bold),),
+// Text("Id: ${(ModalRoute.of(context)!.settings.arguments as Map)['id']}",style: TextStyle(color: Colors.white,fontSize: 18,fontWeight: FontWeight.bold),),
 
         ],),
       )),
